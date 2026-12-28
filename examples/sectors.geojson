@@ -1,0 +1,104 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Balearic"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              1,
+              36.5
+            ],
+            [
+              5.6,
+              36.5
+            ],
+            [
+              5.6,
+              43.5
+            ],
+            [
+              1,
+              43.5
+            ],
+            [
+              1,
+              36.5
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Sardinian"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              5.6,
+              36.5
+            ],
+            [
+              9.4,
+              36.5
+            ],
+            [
+              9.4,
+              43.5
+            ],
+            [
+              5.6,
+              43.5
+            ],
+            [
+              5.6,
+              36.5
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Tyrrhenian"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              9.4,
+              36.5
+            ],
+            [
+              16,
+              36.5
+            ],
+            [
+              16,
+              43.5
+            ],
+            [
+              9.4,
+              43.5
+            ],
+            [
+              9.4,
+              36.5
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

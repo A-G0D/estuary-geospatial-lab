@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Estuary · Spatial workspace</title>
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="icon" href="data:," />
+    <script defer src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <div class="brand">
+          <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+            <rect width="34" height="34" rx="10" fill="#10695b" />
+            <path
+              d="M5 13 Q10 13 14 9 T23 6 M5 19 Q12 19 17 14 T29 11 M6 25 Q14 25 20 19 T29 17 M16 29 Q22 24 29 23"
+              stroke="#ecffef"
+              stroke-width="2.2"
+              fill="none"
+              stroke-linecap="round"
+            /></svg
+          >Estuary
+        </div>
+        <span class="tagline">Spatial workspace</span>
+        <button id="guide" class="quiet" aria-label="Field guide">
+          <i data-icon="book"></i><span>Field guide</span>
+        </button>
+        <button id="import">
+          <i data-icon="up"></i>Import<span> data</span>
+        </button>
+        <button id="export" class="primary" disabled>
+          <i data-icon="down"></i>Export<span> run</span>
+        </button>
+      </nav>
+    </header>
+    <main>
+      <div class="headline">
+        <div>
+          <div class="line">
+            <h1 id="title">Loading observations…</h1>
+            <span class="badge" id="source"></span>
+          </div>
+          <p id="subtitle"></p>
+        </div>
+        <div id="status" role="status"></div>
+      </div>
+      <section class="dashboard">
+        <article class="map">
+          <div class="toolbar">
+            <h2><i data-icon="map"></i>Spatial view</h2>
+            <div class="switch" id="layers">
+              <button data-layer="mean" aria-pressed="true">Sites</button
+              ><button data-layer="estimate">Estimate</button
+              ><button data-layer="sd">Uncertainty</button
+              ><button data-layer="fold">Folds</button>
+            </div>
+          </div>
+          <div id="stage">
+            <canvas
+              id="canvas"
+              aria-label="Geographic map. Drag to pan. Site details are also available in the Sites table."
+            ></canvas>
+            <div class="tools">
+              <button
+                id="select"
+                aria-pressed="false"
+                title="Drag a rectangle to filter"
+              >
+                <i data-icon="box"></i>Select area
+              </button>
+              <button id="clearBox" hidden>Clear area ×</button>
+            </div>
+            <div class="zoom">
+              <button id="plus" title="Zoom in" aria-label="Zoom in">+</button
+              ><button id="minus" title="Zoom out" aria-label="Zoom out">
+                −
+              </button>
+              <button id="fit" title="Fit data" aria-label="Fit data">
+                <i data-icon="fit"></i>
+              </button>
+            </div>
+            <div class="credit">Natural Earth · WGS84</div>
+            <div id="tooltip" hidden></div>
+            <div id="empty" hidden></div>
+          </div>
+          <div class="legend">
+            <div id="scale"></div>
+            <label id="zoneToggle"
+              ><input type="checkbox" id="outlines" checked /> Zone
+              borders</label
+            >
+          </div>
+        </article>
+        <article class="filters">
+          <div class="line">
+            <h2><i data-icon="tune"></i>Selection</h2>
+            <button id="reset" class="text">
+              <i data-icon="reset"></i>Reset
+            </button>
+          </div>
+          <div class="stats">
+            <div>Observations<strong id="count"></strong></div>
+            <div>Unique sites<strong id="sites"></strong></div>
+            <div>Mean value<strong id="average"></strong></div>
+            <div>Missing values<strong id="missing"></strong></div>
+          </div>
+          <div class="line">
+            <h3>Time window</h3>
+            <small id="days"></small>
+          </div>
+          <div class="timeline" id="chart"></div>
+          <div class="range">
+            <label>From<input type="date" id="start" /></label
+            ><label>To<input type="date" id="end" /></label>
+          </div>
+          <label class="region"
+            >Reporting zone<select id="zone"></select
+          ></label>
+        </article>
+        <article class="records">
+          <div class="toolbar">
+            <div class="tabs" id="tabs">
+              <button aria-pressed="true" data-view="zones">Zone summary</button
+              ><button data-view="sites">Sites</button
+              ><button data-view="records">Observations</button>
+            </div>
+            <button id="csv" class="quiet" title="Download current table">
+              <i data-icon="down"></i>CSV
+            </button>
+          </div>
+          <div class="scroll">
+            <table>
+              <thead id="thead"></thead>
+              <tbody id="tbody"></tbody>
+            </table>
+          </div>
+          <div class="paging">
+            <small id="note"></small
+            ><button id="prev" aria-label="Previous page">‹</button
+            ><button id="next" aria-label="Next page">›</button>
+          </div>
+        </article>
+        <article class="model">
+          <div class="line">
+            <h2><i data-icon="model"></i>Spatial validation</h2>
+            <button class="text" id="configure">Settings</button>
+          </div>
+          <div id="validation"></div>
+        </article>
+      </section>
+      <footer>
+        Estuary 1.0 · Local analysis
+        <span
+          >The server does not save uploads. Run exports include all input
+          rows.</span
+        >
+      </footer>
+    </main>
+    <dialog id="upload">
+      <form id="uploadForm">
+        <div class="line">
+          <h2>Import a dataset</h2>
+          <button class="close" type="button" aria-label="Close">×</button>
+        </div>
+        <p>
+          Only use permitted, non-personal environmental data. Files are sent to
+          this server and included in full in run exports.
+        </p>
+        <label
+          >Observations · CSV or GeoJSON<input
+            required
+            id="file"
+            type="file"
+            accept=".csv,.geojson,.json"
+        /></label>
+        <p>
+          CSV headers <code>lon,lat,date,value</code> or WGS84 Point features
+          with <code>date</code> and <code>value</code>. Use YYYY-MM-DD and a
+          blank CSV cell or JSON null for missing values.
+        </p>
+        <label
+          >Zones · optional GeoJSON<input
+            id="boundary"
+            type="file"
+            accept=".geojson,.json"
+        /></label>
+        <p>
+          Named Polygon or MultiPolygon features with a
+          <code>name</code> property. Up to 300 sites, 2,500 records and 64
+          zones.
+        </p>
+        <div class="range">
+          <label
+            >Dataset title<input
+              id="dataset"
+              maxlength="60"
+              placeholder="Field survey" /></label
+          ><label
+            >Unit<input id="unit" maxlength="12" placeholder="e.g. mg/L"
+          /></label>
+        </div>
+        <p class="error" id="fileError" role="alert"></p>
+        <div class="actions">
+          <button class="text" type="button" id="sample">Load example</button
+          ><button class="primary">Import & analyze</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="help">
+      <div class="line">
+        <h2>Field guide</h2>
+        <button class="close" aria-label="Close">×</button>
+      </div>
+      <h3>Explore a selection</h3>
+      <p>
+        Pan by dragging, zoom with + and −, or choose Select area and drag a
+        box. Only a selection changes results. Click a bar to isolate a date.
+        Orange caps count missing records. Reset restores the full extent, dates
+        and zones.
+      </p>
+      <h3>Read the numbers</h3>
+      <p>
+        Means in the summary and zones weight each observed row equally. Missing
+        counts refer to submitted rows with no value. Zone edges count as
+        inside. The first matching feature wins. The Sites table flags overlaps.
+      </p>
+      <h3>Interpret the map</h3>
+      <p>
+        Sites show time-window means. Estimate shows ordinary kriging across the
+        site bounds. Uncertainty shows predictive standard deviation, including
+        noise. Estimates can extrapolate over land, water and unsampled gaps.
+        The coastline is approximate.
+      </p>
+      <h3>Check performance</h3>
+      <p>
+        Folds hold out four contiguous bands along the widest Earth-centered
+        axis. Each coordinate stays together across dates. Errors compare site
+        means against predictions made without their band. Nearby sites can
+        still straddle a boundary. Intervals are model-based and may be poorly
+        calibrated.
+      </p>
+      <h3>Try the synthetic data</h3>
+      <p>
+        <a href="/sea.csv" download>Sea temperature CSV</a> ·
+        <a href="/sectors.geojson" download>Illustrative zone GeoJSON</a>
+      </p>
+      <p>
+        Export run saves a ZIP with the full input, filters, joined rows, site
+        predictions, zones, surface and diagnostics. Replay with the source CLI.
+      </p>
+    </dialog>
+    <dialog id="settings">
+      <form id="configureForm">
+        <div class="line">
+          <h2>Ordinary kriging</h2>
+          <button class="close" type="button" aria-label="Close">×</button>
+        </div>
+        <p>
+          Exponential covariance uses straight-line distances through the Earth.
+          The noise variance is 5% of the spatial variance. Leave the length
+          blank to use half the median separation within each training set.
+        </p>
+        <label
+          >Correlation length (km)<input
+            type="number"
+            id="length"
+            min="0.01"
+            max="20000"
+            step="any"
+            placeholder="Automatic"
+        /></label>
+        <p>
+          Choosing a value based on these results can bias evaluation. Use
+          separate data for final validation.
+        </p>
+        <div class="actions">
+          <button type="button" class="text" id="auto">Automatic</button
+          ><button class="primary">Apply</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>
